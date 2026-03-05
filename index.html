@@ -1,684 +1,703 @@
-<!DOCTYPE html>
-<html lang="zh-HK">
-<head>
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>排便日記 | Bowel Diary</title>
+    <title>Breathing Detection - Accelerometer + Microphone</title>
     <style>
-        :root {
-            --color-cream-50: rgba(252, 252, 249, 1);
-            --color-cream-100: rgba(255, 255, 253, 1);
-            --color-gray-200: rgba(245, 245, 245, 1);
-            --color-slate-500: rgba(98, 108, 113, 1);
-            --color-brown-600: rgba(94, 82, 64, 1);
-            --color-charcoal-700: rgba(31, 33, 33, 1);
-            --color-charcoal-800: rgba(38, 40, 40, 1);
-            --color-slate-900: rgba(19, 52, 59, 1);
-            --color-teal-500: rgba(33, 128, 141, 1);
-            --color-teal-600: rgba(29, 116, 128, 1);
-            --color-teal-700: rgba(26, 104, 115, 1);
-            --color-red-500: rgba(192, 21, 47, 1);
-            --color-brown-600-rgb: 94, 82, 64;
-            --color-teal-500-rgb: 33, 128, 141;
-            --color-background: var(--color-cream-50);
-            --color-surface: var(--color-cream-100);
-            --color-text: var(--color-slate-900);
-            --color-text-secondary: var(--color-slate-500);
-            --color-primary: var(--color-teal-500);
-            --color-primary-hover: var(--color-teal-600);
-            --color-primary-active: var(--color-teal-700);
-            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
-            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
-            --color-btn-primary-text: var(--color-cream-50);
-            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
-            --color-error: var(--color-red-500);
-            --radius-base: 8px;
-            --radius-lg: 12px;
-            --space-8: 8px;
-            --space-12: 12px;
-            --space-16: 16px;
-            --space-20: 20px;
-            --space-24: 24px;
-            --font-size-base: 14px;
-            --font-size-lg: 16px;
-            --font-size-xl: 18px;
-            --font-size-2xl: 20px;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --color-gray-200: rgba(245, 245, 245, 1);
-                --color-gray-300: rgba(167, 169, 169, 1);
-                --color-gray-400: rgba(119, 124, 124, 1);
-                --color-teal-300: rgba(50, 184, 198, 1);
-                --color-teal-400: rgba(45, 166, 178, 1);
-                --color-red-400: rgba(255, 84, 89, 1);
-                --color-gray-400-rgb: 119, 124, 124;
-                --color-background: var(--color-charcoal-700);
-                --color-surface: var(--color-charcoal-800);
-                --color-text: var(--color-gray-200);
-                --color-text-secondary: rgba(167, 169, 169, 0.7);
-                --color-primary: var(--color-teal-300);
-                --color-primary-hover: var(--color-teal-400);
-                --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
-                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
-                --color-btn-primary-text: var(--color-slate-900);
-                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
-                --color-error: var(--color-red-400);
-            }
-        }
-
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-            background: var(--color-background);
-            color: var(--color-text);
-            padding: var(--space-20);
-            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
 
         .container {
-            max-width: 800px;
-            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            space-y: 20px;
         }
 
         h1 {
-            font-size: var(--font-size-2xl);
-            margin-bottom: var(--space-24);
-            color: var(--color-text);
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
         }
 
-        .card {
-            background: var(--color-surface);
-            border: 1px solid var(--color-card-border);
-            border-radius: var(--radius-lg);
-            padding: var(--space-24);
-            margin-bottom: var(--space-20);
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
         }
 
-        .form-group {
-            margin-bottom: var(--space-16);
+        .sensor-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
         }
 
-        label {
-            display: block;
-            margin-bottom: var(--space-8);
-            font-weight: 500;
-            color: var(--color-text);
-            font-size: var(--font-size-base);
+        .status-card {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
         }
 
-        input[type="date"],
-        input[type="time"],
-        select {
-            width: 100%;
-            padding: var(--space-12);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-base);
-            background: var(--color-surface);
-            color: var(--color-text);
-            font-size: var(--font-size-base);
-            transition: border-color 0.2s;
+        .status-card.active {
+            border-left-color: #10b981;
+            background: #f0fdf4;
         }
 
-        input:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--color-primary);
-        }
-
-        .radio-group {
-            display: flex;
-            gap: var(--space-16);
-            margin-top: var(--space-8);
-        }
-
-        .radio-option {
-            display: flex;
-            align-items: center;
-            gap: var(--space-8);
-        }
-
-        .radio-option input[type="radio"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: var(--color-primary);
-        }
-
-        .radio-option label {
-            margin: 0;
-            cursor: pointer;
-            font-weight: 400;
-        }
-
-        .btn {
-            padding: var(--space-12) var(--space-24);
-            border: none;
-            border-radius: var(--radius-base);
-            font-size: var(--font-size-base);
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-primary {
-            background: var(--color-primary);
-            color: var(--color-btn-primary-text);
-        }
-
-        .btn-primary:hover {
-            background: var(--color-primary-hover);
-        }
-
-        .btn-secondary {
-            background: var(--color-secondary);
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(var(--color-brown-600-rgb), 0.2);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: var(--space-12);
-            margin-top: var(--space-20);
-        }
-
-        .records-section {
-            margin-top: var(--space-24);
-        }
-
-        .records-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--space-16);
-        }
-
-        .records-header h2 {
-            font-size: var(--font-size-xl);
-            color: var(--color-text);
-        }
-
-        .record-item {
-            background: var(--color-surface);
-            border: 1px solid var(--color-card-border);
-            border-radius: var(--radius-base);
-            padding: var(--space-16);
-            margin-bottom: var(--space-12);
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-        }
-
-        .record-content {
-            flex: 1;
-        }
-
-        .record-date {
+        .status-label {
+            font-size: 12px;
+            color: #666;
             font-weight: 600;
-            color: var(--color-primary);
-            margin-bottom: var(--space-8);
+            text-transform: uppercase;
+            margin-bottom: 8px;
         }
 
-        .record-detail {
-            display: grid;
-            grid-template-columns: 120px 1fr;
-            gap: var(--space-8);
-            margin-bottom: var(--space-8);
-            font-size: var(--font-size-base);
-        }
-
-        .record-label {
-            color: var(--color-text-secondary);
-        }
-
-        .record-value {
-            color: var(--color-text);
-        }
-
-        .btn-delete {
-            background: var(--color-error);
-            color: white;
-            padding: var(--space-8) var(--space-16);
-            font-size: 13px;
-        }
-
-        .btn-delete:hover {
-            opacity: 0.9;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: var(--space-24);
-            color: var(--color-text-secondary);
-        }
-
-        .incontinence-yes {
-            color: var(--color-error);
-            font-weight: 500;
-        }
-
-        .incontinence-no {
-            color: var(--color-primary);
-            font-weight: 500;
-        }
-
-        .bristol-info {
-            background: var(--color-surface);
-            border: 1px solid var(--color-card-border);
-            border-radius: var(--radius-lg);
-            padding: var(--space-16);
-            margin-top: var(--space-12);
-            margin-bottom: var(--space-16);
-        }
-
-        .bristol-info h3 {
-            font-size: var(--font-size-base);
-            margin-bottom: var(--space-12);
-            color: var(--color-text);
-        }
-
-        .bristol-chart {
-            display: grid;
-            gap: var(--space-8);
-        }
-
-        .bristol-type {
-            display: grid;
-            grid-template-columns: 50px 1fr;
-            gap: var(--space-12);
-            padding: var(--space-8);
-            background: var(--color-background);
-            border-radius: var(--radius-base);
-            align-items: center;
-        }
-
-        .bristol-number {
-            font-weight: 600;
-            color: var(--color-primary);
-            text-align: center;
-            font-size: var(--font-size-lg);
-        }
-
-        .bristol-desc {
-            font-size: 13px;
-            color: var(--color-text);
-            line-height: 1.4;
-        }
-
-        .bristol-visual {
-            text-align: center;
+        .status-value {
             font-size: 24px;
-            line-height: 1;
+            font-weight: bold;
+            color: #333;
         }
 
-        @media (max-width: 600px) {
-            body {
-                padding: var(--space-12);
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-start {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-stop {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-reset {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background: #4b5563;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .visualization {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .chart-container {
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 13px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .phase-indicator {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .phase-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .phase-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .phase-name.inhale {
+            color: #3b82f6;
+        }
+
+        .phase-name.exhale {
+            color: #10b981;
+        }
+
+        .phase-name.hold {
+            color: #f59e0b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #ede9fe;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: #6b21a8;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #6b21a8;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ef4444;
+            font-size: 13px;
+        }
+
+        .success {
+            background: #f0fdf4;
+            border-left-color: #10b981;
+            color: #166534;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #10b981;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
             }
 
-            .card {
-                padding: var(--space-16);
+            h1 {
+                font-size: 22px;
             }
 
-            .btn-group {
-                flex-direction: column;
+            .stats {
+                grid-template-columns: 1fr;
             }
 
-            .btn {
-                width: 100%;
+            .sensor-status {
+                grid-template-columns: 1fr;
             }
 
-            .record-detail {
-                grid-template-columns: 100px 1fr;
-                font-size: 13px;
+            button {
+                min-width: 100px;
+                padding: 10px 15px;
+                font-size: 12px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>排便日記 Bowel Diary</h1>
+        <h1>🫁 Breathing Detection System</h1>
+        <p class="subtitle">Accelerometer + Microphone Analysis</p>
 
-        <div class="card">
-            <form id="diaryForm">
-                <div class="form-group">
-                    <label for="date">日期</label>
-                    <input type="date" id="date" required>
-                </div>
+        <div id="messageBox"></div>
 
-                <div class="form-group">
-                    <label for="time">排便時間</label>
-                    <input type="time" id="time" required>
-                </div>
-
-                <div class="form-group">
-                    <label>失禁</label>
-                    <div class="radio-group">
-                        <div class="radio-option">
-                            <input type="radio" id="incontinence-yes" name="incontinence" value="是" required>
-                            <label for="incontinence-yes">是</label>
-                        </div>
-                        <div class="radio-option">
-                            <input type="radio" id="incontinence-no" name="incontinence" value="否" required>
-                            <label for="incontinence-no">否</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="leakage">大便滲漏或染色</label>
-                    <select id="leakage" required>
-                        <option value="">請選擇...</option>
-                        <option value="無">無</option>
-                        <option value="輕微滲漏">輕微滲漏</option>
-                        <option value="中度滲漏">中度滲漏</option>
-                        <option value="嚴重滲漏">嚴重滲漏</option>
-                        <option value="衣物染色">衣物染色</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="bristol">Bristol Stool Score (布里斯托大便分類法)</label>
-                    <select id="bristol" required>
-                        <option value="">請選擇...</option>
-                        <option value="第1型 - 分離硬塊">第1型 - 分離硬塊（如堅果）</option>
-                        <option value="第2型 - 成條香腸狀但表面凹凸">第2型 - 成條香腸狀但表面凹凸</option>
-                        <option value="第3型 - 如條狀香腸但表面有裂痕">第3型 - 如條狀香腸但表面有裂痕</option>
-                        <option value="第4型 - 像條狀香腸或蛇平滑柔軟">第4型 - 像條狀香腸或蛇平滑柔軟</option>
-                        <option value="第5型 - 柔軟塊狀清楚邊緣">第5型 - 柔軟塊狀清楚邊緣</option>
-                        <option value="第6型 - 蓬鬆塊狀不成形">第6型 - 蓬鬆塊狀不成形</option>
-                        <option value="第7型 - 水狀無固體">第7型 - 水狀無固體</option>
-                    </select>
-                    <div class="bristol-info">
-                        <h3>布里斯托大便分類法參考圖</h3>
-                        <div class="bristol-chart">
-                            <div class="bristol-type">
-                                <div class="bristol-number">第1型</div>
-                                <div class="bristol-desc">分離硬塊，像堅果（難以排出）<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/dc8a026e-7734-4b21-a296-81bf9631e82b" alt="Type 1" style="max-width: 80px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第2型</div>
-                                <div class="bristol-desc">成條香腸狀，但表面凹凸<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/a63932a7-0173-4f52-aca2-228e9b295bae" alt="Type 2" style="max-width: 100px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第3型</div>
-                                <div class="bristol-desc">如條狀香腸，但表面有裂痕<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/3a900c6b-121f-497d-af16-a832993980e6" alt="Type 3" style="max-width: 80px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第4型</div>
-                                <div class="bristol-desc">像條狀香腸或蛇，平滑柔軟（理想）<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/3253521f-b0ca-4a66-a264-5674c471f031" alt="Type 4" style="max-width: 100px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第5型</div>
-                                <div class="bristol-desc">柔軟塊狀，清楚邊緣<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/92562a39-67c0-4e15-adca-9aaaa2db0994" alt="Type 5" style="max-width: 80px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第6型</div>
-                                <div class="bristol-desc">蓬鬆塊狀，不成形<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/109c26fe-d29b-4d79-9533-1cdb76facf7b" alt="Type 6" style="max-width: 80px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                            <div class="bristol-type">
-                                <div class="bristol-number">第7型</div>
-                                <div class="bristol-desc">水狀，無固體（腹瀉）<br><img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/0dcadbd2-1591-45c3-bfdd-292b4e671cb2" alt="Type 7" style="max-width: 80px; height: auto; margin-top: 4px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>迫切性 (可以推遲15分鐘大便)</label>
-                    <div class="radio-group">
-                        <div class="radio-option">
-                            <input type="radio" id="urgency-yes" name="urgency" value="是" required>
-                            <label for="urgency-yes">是</label>
-                        </div>
-                        <div class="radio-option">
-                            <input type="radio" id="urgency-no" name="urgency" value="否" required>
-                            <label for="urgency-no">否</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>尿片</label>
-                    <div class="radio-group">
-                        <div class="radio-option">
-                            <input type="radio" id="diaper-yes" name="diaper" value="是" required>
-                            <label for="diaper-yes">是</label>
-                        </div>
-                        <div class="radio-option">
-                            <input type="radio" id="diaper-no" name="diaper" value="否" required>
-                            <label for="diaper-no">否</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary">新增記錄</button>
-                    <button type="button" class="btn btn-secondary" id="exportBtn">匯出記錄</button>
-                    <button type="button" class="btn btn-secondary" id="clearBtn">清除所有記錄</button>
-                </div>
-            </form>
+        <div class="sensor-status">
+            <div class="status-card" id="accelCard">
+                <div class="status-label">Accelerometer</div>
+                <div class="status-value" id="accelStatus">—</div>
+            </div>
+            <div class="status-card" id="micCard">
+                <div class="status-label">Microphone</div>
+                <div class="status-value" id="micStatus">—</div>
+            </div>
         </div>
 
-        <div class="records-section">
-            <div class="records-header">
-                <h2>記錄列表</h2>
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startMonitoring()">Start Monitoring</button>
+            <button class="btn-stop" id="stopBtn" onclick="stopMonitoring()" disabled="">Stop</button>
+            <button class="btn-reset" id="resetBtn" onclick="resetData()">Reset</button>
+        </div>
+
+        <div class="visualization">
+            <div class="chart-container">
+                <div class="chart-title">Accelerometer Movement (Z-axis)</div>
+                <canvas id="accelChart" height="150"></canvas>
             </div>
-            <div id="recordsList">
-                <div class="empty-state">暫無記錄</div>
+
+            <div class="chart-container">
+                <div class="chart-title">Microphone Audio Level</div>
+                <canvas id="audioChart" height="150"></canvas>
+            </div>
+
+            <div class="phase-indicator">
+                <div class="phase-label">Detected Phase</div>
+                <div class="phase-name" id="phaseDisplay">—</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Breathing Rate</div>
+                <div class="stat-value" id="breathRate">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Max Movement</div>
+                <div class="stat-value" id="maxMovement">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Audio Level</div>
+                <div class="stat-value" id="avgAudio">0</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <div class="info-title">📋 How to Use:</div>
+            <div class="info-text">
+                1. Hold phone near your chest (sternum area)<br>
+                2. Click "Start Monitoring" to begin detection<br>
+                3. Allow microphone permission when prompted<br>
+                4. Breathe naturally and deeply<br>
+                5. Watch the visualization and phase detection
             </div>
         </div>
     </div>
 
     <script>
-        let records = [];
+        // State variables
+        let isMonitoring = false;
+        let accelData = [];
+        let audioData = [];
+        let breathCycles = 0;
+        let lastPhase = null;
+        let audioContext = null;
+        let mediaStream = null;
+        let analyser = null;
 
-        function init() {
-            const savedRecords = getRecords();
-            if (savedRecords) {
-                records = savedRecords;
-                renderRecords();
-            }
+        // Chart canvases
+        const accelCanvas = document.getElementById('accelChart');
+        const audioCanvas = document.getElementById('audioChart');
+        const accelCtx = accelCanvas.getContext('2d');
+        const audioCtx = audioCanvas.getContext('2d');
 
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('date').value = today;
-            
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('time').value = `${hours}:${minutes}`;
+        // Set canvas sizes
+        accelCanvas.width = accelCanvas.offsetWidth;
+        audioCanvas.width = audioCanvas.offsetWidth;
+
+        // Message display
+        function showMessage(text, type = 'info') {
+            const messageBox = document.getElementById('messageBox');
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info-box';
+            messageBox.innerHTML = `<div class="${className}">${text}</div>`;
+            setTimeout(() => {
+                messageBox.innerHTML = '';
+            }, 5000);
         }
 
-        function getRecords() {
-            const saved = getStoredRecords();
-            return saved ? JSON.parse(saved) : [];
-        }
-
-        function saveRecords() {
-            storeRecords(JSON.stringify(records));
-        }
-
-        function getStoredRecords() {
+        // Request accelerometer access
+        async function requestAccelerometerAccess() {
             try {
-                if (typeof localStorage !== 'undefined') {
-                    return localStorage.getItem('continenceDiaryRecords');
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    const permission = await DeviceMotionEvent.requestPermission();
+                    if (permission === 'granted') {
+                        return true;
+                    }
+                } else if (typeof DeviceMotionEvent !== 'undefined') {
+                    return true;
                 }
-                return window.recordsData || null;
-            } catch (e) {
-                return window.recordsData || null;
+            } catch (error) {
+                console.error('Accelerometer permission error:', error);
             }
+            return false;
         }
 
-        function storeRecords(data) {
+        // Request microphone access
+        async function requestMicrophoneAccess() {
             try {
-                if (typeof localStorage !== 'undefined') {
-                    localStorage.setItem('continenceDiaryRecords', data);
-                }
-                window.recordsData = data;
-            } catch (e) {
-                window.recordsData = data;
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                source.connect(analyser);
+                return true;
+            } catch (error) {
+                console.error('Microphone permission error:', error);
+                showMessage('Microphone access denied', 'error');
+                return false;
             }
         }
 
-        document.getElementById('diaryForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+        // Start monitoring
+        async function startMonitoring() {
+            resetData();
 
-            const date = document.getElementById('date').value;
-            const time = document.getElementById('time').value;
-            const incontinence = document.querySelector('input[name="incontinence"]:checked').value;
-            const leakage = document.getElementById('leakage').value;
-            const bristol = document.getElementById('bristol').value;
-            const urgency = document.querySelector('input[name="urgency"]:checked').value;
-            const diaper = document.querySelector('input[name="diaper"]:checked').value;
+            const accelOk = await requestAccelerometerAccess();
+            const micOk = await requestMicrophoneAccess();
 
-            const record = {
-                id: Date.now(),
-                date,
-                time,
-                incontinence,
-                leakage,
-                bristol,
-                urgency,
-                diaper,
-                timestamp: new Date().toISOString()
+            if (!accelOk || !micOk) {
+                showMessage('Failed to access sensors', 'error');
+                return;
+            }
+
+            isMonitoring = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('accelCard').classList.add('active');
+            document.getElementById('micCard').classList.add('active');
+
+            showMessage('Monitoring started. Hold phone near chest.', 'success');
+
+            // Start accelerometer monitoring
+            window.addEventListener('devicemotion', handleAccelerometerData);
+
+            // Start microphone monitoring
+            monitorAudio();
+        }
+
+        // Stop monitoring
+        function stopMonitoring() {
+            isMonitoring = false;
+            window.removeEventListener('devicemotion', handleAccelerometerData);
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('accelCard').classList.remove('active');
+            document.getElementById('micCard').classList.remove('active');
+
+            showMessage('Monitoring stopped', 'success');
+        }
+
+        // Handle accelerometer data
+        function handleAccelerometerData(event) {
+            if (!isMonitoring) return;
+
+            const accel = event.acceleration;
+            if (!accel) return;
+
+            const magnitude = Math.sqrt(accel.x ** 2 + accel.y ** 2 + accel.z ** 2);
+
+            accelData.push({
+                timestamp: Date.now(),
+                magnitude: magnitude,
+                z: accel.z
+            });
+
+            if (accelData.length > 200) {
+                accelData.shift();
+            }
+
+            updateAccelStatus();
+            drawAccelChart();
+            analyzeBreathingPhase();
+        }
+
+        // Monitor audio
+        function monitorAudio() {
+            if (!isMonitoring || !analyser) return;
+
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteFrequencyData(dataArray);
+
+            const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+            audioData.push({
+                timestamp: Date.now(),
+                level: average
+            });
+
+            if (audioData.length > 200) {
+                audioData.shift();
+            }
+
+            updateMicStatus();
+            drawAudioChart();
+
+            requestAnimationFrame(monitorAudio);
+        }
+
+        // Analyze breathing phase
+        function analyzeBreathingPhase() {
+            if (accelData.length < 20) return;
+
+            const recentAccel = accelData.slice(-20).map(d => d.magnitude);
+            const avgAccel = recentAccel.reduce((a, b) => a + b) / recentAccel.length;
+            const maxAccel = Math.max(...recentAccel);
+            const minAccel = Math.min(...recentAccel);
+            const range = maxAccel - minAccel;
+
+            let phase = 'stable';
+
+            if (range > 2) {
+                const trend = recentAccel[recentAccel.length - 1] - recentAccel[0];
+                if (trend > 1) {
+                    phase = 'inhale';
+                } else if (trend < -1) {
+                    phase = 'exhale';
+                } else {
+                    phase = 'hold';
+                }
+            }
+
+            if (phase !== lastPhase) {
+                lastPhase = phase;
+                if (phase === 'exhale') {
+                    breathCycles++;
+                }
+            }
+
+            updatePhaseDisplay(phase);
+            updateStats();
+        }
+
+        // Update accelerometer status
+        function updateAccelStatus() {
+            if (accelData.length === 0) return;
+            const latest = accelData[accelData.length - 1];
+            document.getElementById('accelStatus').textContent = latest.magnitude.toFixed(1);
+        }
+
+        // Update microphone status
+        function updateMicStatus() {
+            if (audioData.length === 0) return;
+            const latest = audioData[audioData.length - 1];
+            document.getElementById('micStatus').textContent = Math.round(latest.level);
+        }
+
+        // Update phase display
+        function updatePhaseDisplay(phase) {
+            const display = document.getElementById('phaseDisplay');
+            const phaseNames = {
+                'inhale': '💨 INHALE',
+                'exhale': '💨 EXHALE',
+                'hold': '⏸ HOLD',
+                'stable': '—'
             };
-
-            records.unshift(record);
-            saveRecords();
-            renderRecords();
-
-            e.target.reset();
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('date').value = today;
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('time').value = `${hours}:${minutes}`;
-        });
-
-        function renderRecords() {
-            const recordsList = document.getElementById('recordsList');
-
-            if (records.length === 0) {
-                recordsList.innerHTML = '<div class="empty-state">暫無記錄</div>';
-                return;
-            }
-
-            const sortedRecords = [...records].sort((a, b) => {
-                const dateA = new Date(a.date + ' ' + a.time);
-                const dateB = new Date(b.date + ' ' + b.time);
-                return dateB - dateA;
-            });
-
-            recordsList.innerHTML = sortedRecords.map(record => {
-                const incontinenceClass = record.incontinence === '是' ? 'incontinence-yes' : 'incontinence-no';
-                return `
-                    <div class="record-item">
-                        <div class="record-content">
-                            <div class="record-date">${formatDate(record.date)}</div>
-                            <div class="record-detail">
-                                <span class="record-label">排便時間:</span>
-                                <span class="record-value">${record.time}</span>
-                            </div>
-                            <div class="record-detail">
-                                <span class="record-label">失禁:</span>
-                                <span class="record-value ${incontinenceClass}">${record.incontinence}</span>
-                            </div>
-                            <div class="record-detail">
-                                <span class="record-label">大便滲漏或染色:</span>
-                                <span class="record-value">${record.leakage}</span>
-                            </div>
-                            <div class="record-detail">
-                                <span class="record-label">Bristol Stool Score:</span>
-                                <span class="record-value">${record.bristol}</span>
-                            </div>
-                            <div class="record-detail">
-                                <span class="record-label">迫切性:</span>
-                                <span class="record-value">${record.urgency}</span>
-                            </div>
-                            <div class="record-detail">
-                                <span class="record-label">尿片:</span>
-                                <span class="record-value">${record.diaper}</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-delete" onclick="deleteRecord(${record.id})">刪除</button>
-                    </div>
-                `;
-            }).join('');
+            display.textContent = phaseNames[phase] || phase;
+            display.className = 'phase-name ' + phase;
         }
 
-        function formatDate(dateStr) {
-            const date = new Date(dateStr);
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-            const weekday = weekdays[date.getDay()];
-            return `${year}年${month}月${day}日 ${weekday}`;
+        // Update statistics
+        function updateStats() {
+            const breathRate = (breathCycles * 60) / (isMonitoring ? Math.max(1, (Date.now() - startTime) / 1000) : 1);
+            const maxMovement = accelData.length > 0 ? Math.max(...accelData.map(d => d.magnitude)).toFixed(1) : 0;
+            const avgAudio = audioData.length > 0 ? Math.round(audioData.reduce((a, b) => a + b.level, 0) / audioData.length) : 0;
+
+            document.getElementById('breathRate').textContent = Math.round(breathRate);
+            document.getElementById('maxMovement').textContent = maxMovement;
+            document.getElementById('avgAudio').textContent = avgAudio;
         }
 
-        function deleteRecord(id) {
-            if (confirm('確定要刪除此記錄嗎？')) {
-                records = records.filter(r => r.id !== id);
-                saveRecords();
-                renderRecords();
-            }
-        }
+        // Draw accelerometer chart
+        function drawAccelChart() {
+            const width = accelCanvas.width;
+            const height = accelCanvas.height;
 
-        document.getElementById('exportBtn').addEventListener('click', function() {
-            if (records.length === 0) {
-                alert('暫無記錄可匯出');
-                return;
-            }
+            accelCtx.clearRect(0, 0, width, height);
+            accelCtx.strokeStyle = '#667eea';
+            accelCtx.lineWidth = 2;
+            accelCtx.fillStyle = 'rgba(102, 126, 234, 0.1)';
 
-            const sortedRecords = [...records].sort((a, b) => {
-                const dateA = new Date(a.date + ' ' + a.time);
-                const dateB = new Date(b.date + ' ' + b.time);
-                return dateB - dateA;
-            });
+            const maxValue = Math.max(5, Math.max(...accelData.map(d => d.magnitude)));
+            const scale = height / maxValue;
 
-            const csvContent = [
-                '日期,排便時間,失禁,大便滲漏或染色,Bristol Stool Score,迫切性,尿片',
-                ...sortedRecords.map(r => `${r.date},${r.time},${r.incontinence},${r.leakage},${r.bristol},${r.urgency},${r.diaper}`)
-            ].join('\n');
-
-            const BOM = '\uFEFF';
-            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            const filename = `排便日記_${new Date().toISOString().split('T')[0]}.csv`;
-
-            link.setAttribute('href', url);
-            link.setAttribute('download', filename);
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        });
-
-        document.getElementById('clearBtn').addEventListener('click', function() {
-            if (confirm('確定要清除所有記錄嗎？此操作無法復原。')) {
-                if (confirm('再次確認：所有記錄將被永久刪除！')) {
-                    records = [];
-                    saveRecords();
-                    renderRecords();
-                    alert('所有記錄已清除');
+            accelCtx.beginPath();
+            accelData.forEach((data, index) => {
+                const x = (index / accelData.length) * width;
+                const y = height - (data.magnitude * scale);
+                if (index === 0) {
+                    accelCtx.moveTo(x, y);
+                } else {
+                    accelCtx.lineTo(x, y);
                 }
+            });
+            accelCtx.stroke();
+
+            accelCtx.beginPath();
+            accelData.forEach((data, index) => {
+                const x = (index / accelData.length) * width;
+                const y = height - (data.magnitude * scale);
+                if (index === 0) {
+                    accelCtx.moveTo(x, y);
+                } else {
+                    accelCtx.lineTo(x, y);
+                }
+            });
+            accelCtx.lineTo(width, height);
+            accelCtx.lineTo(0, height);
+            accelCtx.fill();
+        }
+
+        // Draw audio chart
+        function drawAudioChart() {
+            const width = audioCanvas.width;
+            const height = audioCanvas.height;
+
+            audioCtx.clearRect(0, 0, width, height);
+            audioCtx.strokeStyle = '#10b981';
+            audioCtx.lineWidth = 2;
+            audioCtx.fillStyle = 'rgba(16, 185, 129, 0.1)';
+
+            const maxValue = 255;
+            const scale = height / maxValue;
+
+            audioCtx.beginPath();
+            audioData.forEach((data, index) => {
+                const x = (index / audioData.length) * width;
+                const y = height - (data.level * scale);
+                if (index === 0) {
+                    audioCtx.moveTo(x, y);
+                } else {
+                    audioCtx.lineTo(x, y);
+                }
+            });
+            audioCtx.stroke();
+
+            audioCtx.beginPath();
+            audioData.forEach((data, index) => {
+                const x = (index / audioData.length) * width;
+                const y = height - (data.level * scale);
+                if (index === 0) {
+                    audioCtx.moveTo(x, y);
+                } else {
+                    audioCtx.lineTo(x, y);
+                }
+            });
+            audioCtx.lineTo(width, height);
+            audioCtx.lineTo(0, height);
+            audioCtx.fill();
+        }
+
+        // Reset data
+        function resetData() {
+            accelData = [];
+            audioData = [];
+            breathCycles = 0;
+            lastPhase = null;
+            startTime = Date.now();
+
+            accelCtx.clearRect(0, 0, accelCanvas.width, accelCanvas.height);
+            audioCtx.clearRect(0, 0, audioCanvas.width, audioCanvas.height);
+
+            document.getElementById('accelStatus').textContent = '—';
+            document.getElementById('micStatus').textContent = '—';
+            document.getElementById('phaseDisplay').textContent = '—';
+            updateStats();
+        }
+
+        let startTime = Date.now();
+
+        // Browser compatibility check
+        window.addEventListener('load', () => {
+            const hasAccel = typeof DeviceMotionEvent !== 'undefined';
+            const hasMic = typeof navigator.mediaDevices !== 'undefined' && navigator.mediaDevices.getUserMedia;
+
+            if (!hasAccel || !hasMic) {
+                showMessage('Your device does not support required sensors', 'error');
+                document.getElementById('startBtn').disabled = true;
+            } else {
+                showMessage('Device ready. Click "Start Monitoring" to begin.', 'success');
             }
         });
-
-        init();
     </script>
-</body>
-</html>
 
+
+</body></html>
